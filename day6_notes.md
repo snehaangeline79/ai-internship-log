@@ -25,6 +25,3 @@ describe the task then judge the output then notice what's wrong and then descri
 - Diligence: 
 the AI Fluency competency that focuses on responsible and ethical AI collaborations. It addresses ethical and safety aspects.
 - Quiz score: 10/10
-
-## Prompt log
-(the three tasks, done after the course)
