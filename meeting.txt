@@ -1,0 +1,8 @@
+Meeting: Website relaunch check-in, 9 Dec
+Riya: Design is 80% done. The pricing page still needs final copy.
+Arjun: Dev can start the pricing page once copy lands. Without it we'll slip past the 18th.
+Meera: I'll get copy to Arjun by Friday the 12th.
+Riya: Also, analytics tracking isn't set up yet. Who owns that?
+Arjun: I can do it, but I need the tracking plan from marketing.
+Meera: I'll ask Karan to send the tracking plan by Thursday.
+Riya: Great. Launch stays 18 Dec. Next check-in Monday.
