@@ -12,17 +12,18 @@
 - No memory: each API call is separate; for a conversation I resend the whole history every time
 
 ## Tokens
-- My first call: ___ input tokens, ___ output tokens
+- My first call: 21 input tokens, 88 output tokens
 - In a conversation, input tokens grow each turn because the full history is resent
 
 ## Cost per call
 - Haiku 5.5: $0.10 per million input, $0.50 per million output tokens
-- My call cost: $___  (Sonnet 5.5: $___, Opus 5.5: $___)
+- My call cost: $0.000046  (Sonnet 5.5: $0.000952, Opus 5.5: $0.001904)
 - Example: 20 in + 80 out on Haiku 5.5 ≈ $0.000042, about 24,000 calls per $1
 - Output tokens cost 5× input, so shorter answers are cheaper
 
 ## Temperature
-- Claude 5.5 models reject the temperature setting, so I used Claude Haiku 4.5
-- At 0: ___ (same / similar answers)
-- At 1: ___ (more varied answers)
-- Low temperature for extraction, JSON and classifying; high for brainstorming
+- The Claude API no longer accepts temperature so I tested it on a
+  local Hugging Face model, SmolLM2-360M-Instruct.
+- At 0.2: Try 2 and 3 were identical, Try 1 very similar (consistent, predictable)
+- At 1.5: all three different; one invented a name ("Potion Pals"); one did not make sense ("? * *Pick the one that app")  (varied, but can break down)
+- Takeaway: low temperature for consistent tasks (extraction, JSON, sorting); moderate for creative ones; too high gives output that does not make any sense.

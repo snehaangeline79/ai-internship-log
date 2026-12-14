@@ -39,7 +39,7 @@ Text:
     )
 
     # 4. Turn the reply into a Python dict
-    reply = message.content[0].text.strip()
+    reply = "".join(b.text for b in message.content if b.type == "text").strip()
     reply = reply.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
     return json.loads(reply), message.usage
 
