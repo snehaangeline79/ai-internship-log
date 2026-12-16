@@ -11,9 +11,18 @@
 - API key: identifies me and decides which account pays, so it must stay secret
 - No memory: each API call is separate; for a conversation I resend the whole history every time
 
-## Tokens
-- My first call: 21 input tokens, 88 output tokens
-- In a conversation, input tokens grow each turn because the full history is resent
+## Script result (summarise_file.py meeting.txt)
+- Accurate summary; 3 action items with owners; dates copied as written; null
+  where no date was given.
+- Missed Arjun's "build the pricing page once copy lands" because it was only
+  implied. Could fix with a rule to include conditional tasks.
+
+## Tokens and cost (script call)
+- 374 input tokens, 489 output tokens
+- Haiku 5.5: ≈ $0.00028 per call (~3,500 calls per $1)
+- Same call on Sonnet 5.5: ≈ $0.0056 / Opus 5.5: ≈ $0.0113
+- Output was larger than the JSON alone because thinking tokens count as
+  output, so thinking about doubled the cost.
 
 ## Cost per call
 - Haiku 5.5: $0.10 per million input, $0.50 per million output tokens
