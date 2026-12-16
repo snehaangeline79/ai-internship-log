@@ -37,7 +37,7 @@ def get_text(message):
 
 def ask(question):
     if not question.strip():
-        return "Please type a question."
+        return "Please type a question.", ""
 
     res = collection.query(
         query_embeddings=[embedder.encode(question).tolist()], n_results=3
@@ -49,8 +49,8 @@ def ask(question):
 
     prompt = f"""Answer the question using only the policy extracts below.
 After the answer, write "Source:" and the file name(s) you used.
-If the extracts don't contain the answer, say "I couldn't find this in the documents. 
-If the answer follows directly from the extracts, state it and explain which rule it comes from."
+If the extracts don't contain the answer, say "I couldn't find this in the documents."
+If the answer follows directly from the extracts, state it and explain which rule it comes from.
 
 Extracts:
 {context}
@@ -62,13 +62,16 @@ Question: {question}"""
         max_tokens=1500,
         messages=[{"role": "user", "content": prompt}],
     )
-    return get_text(msg)
+    return get_text(msg), context
 
 # Web interface
 demo = gr.Interface(
     fn=ask,
     inputs=gr.Textbox(label="Your question", placeholder="How many sick days do I get?"),
-    outputs=gr.Textbox(label="Answer", lines=6),
+    outputs=[
+        gr.Textbox(label="Answer", lines=6),
+        gr.Textbox(label="Retrieved extracts", lines=6),
+    ],
     title="Company policy assistant",
     description="Ask a question about leave, travel or remote work. Answers come only from the policy documents and name their source.",
     examples=["How many days of sick leave do I get?", "What is the dress code?"],
