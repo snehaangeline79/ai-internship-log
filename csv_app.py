@@ -111,6 +111,8 @@ def calculate(df, agg, chart, column=None, group_by=None, date_part=None, filter
     table = table.reset_index()
     if len(table.dropna()) < 2:                     # one value doesn't need a chart
         chart = "none"
+    if limit < 2:                                   # one bar has nothing to compare it with
+        limit = 15
     fig = None if chart == "none" else draw_chart(table.dropna(), chart, title, is_date(df[group_by]), limit)
     note = f"Bar chart drawn with the first {limit} groups.\n" if chart == "bar" else ""
     return note + to_text(table), fig
@@ -185,7 +187,8 @@ tool_schema = [
             "date_part": {"type": "string", "enum": ["day", "month", "year"],
                           "description": "Only when group_by is a date column."},
             "filters": FILTERS, "order": ORDER,
-            "limit": {"type": "integer", "description": "Most bars to draw. Default 15."},
+            "limit": {"type": "integer", "description": "Most bars to draw. Default 15. Set it only if "
+                      "the user asks for a number, such as top 10."},
             "title": {"type": "string", "description": "Short chart title, naming any filters."}}},
     },
 ]

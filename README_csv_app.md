@@ -3,6 +3,8 @@ Upload a CSV, ask a question in plain English, and get an answer with a chart. C
 
 It builds on Day 3 (pandas), Day 10 (Gradio web app) and Days 12-13 (tool use).
 
+![Result for literacy.csv](screenshots/csv_app_result_fixed.png)
+
 ## Features
 - Works with ordinary CSV files, whatever the columns are (comma, semicolon, tab or `|` separated)
 - Light cleaning with a note of what changed: dates, `₹1,200`, `45%`. Blanks are never filled in and rows are never deleted
