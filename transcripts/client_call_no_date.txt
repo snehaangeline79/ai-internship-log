@@ -1,0 +1,6 @@
+Client call with Brightside Foods
+Sam: The client wants the dashboard to show weekly sales, not monthly.
+Lena: I can change the chart, but I need the new data export from Tom.
+Tom: I'll send the export tomorrow.
+Sam: I'll email the client a mock-up by next Friday.
+Lena: Let's also book a review call sometime soon.

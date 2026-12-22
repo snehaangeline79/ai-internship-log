@@ -1,0 +1,6 @@
+Meeting: Mobile team stand-up, 15 Dec
+Neha: The login bug is fixed on Android. iOS still crashes on older phones.
+Vikram: I'll look at the iOS crash today and have a fix by Wednesday.
+Neha: QA can retest once Vikram's fix is in.
+Asha: I'll get Rohan to update the release notes by end of week.
+Neha: We ship version 2.4 next Monday, so everything must be merged before then.
