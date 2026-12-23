@@ -87,7 +87,8 @@ def calculate(df, agg, chart, column=None, group_by=None, date_part=None, filter
     if column2:                                     # work across each row first, e.g. 2011 minus 2001
         a, b = df[column], df[column2]
         column = f"{combine} of {column} and {column2}"
-        df = df.assign(**{column: {"average": (a + b) / 2, "difference": a - b, "sum": a + b}[combine]})
+        df = df.assign(**{column: {"average": (a + b) / 2, "difference": a - b, "sum": a + b,
+                                   "product": a * b}[combine]})
     data = apply_filters(df, filters)
     values = data[column] if column else pd.Series(1, index=data.index)    # no column: count rows
     if not group_by:
@@ -180,9 +181,10 @@ tool_schema = [
             "column": {"type": "string", "description": "The number column. Leave out to count rows."},
             "column2": {"type": "string", "description": "Optional second number column, to combine with "
                         "column in each row first. Use it instead of doing that maths yourself."},
-            "combine": {"type": "string", "enum": ["average", "difference", "sum"],
+            "combine": {"type": "string", "enum": ["average", "difference", "sum", "product"],
                         "description": "Needed with column2. difference is column minus column2, so for "
-                                       "growth put the later one in column."},
+                                       "growth put the later one in column. product multiplies them, "
+                                       "e.g. price x units sold for revenue (agg sum for the total)."},
             "group_by": {"type": "string"},
             "date_part": {"type": "string", "enum": ["day", "month", "year"],
                           "description": "Only when group_by is a date column."},
@@ -305,13 +307,26 @@ def load_csv(path):
     for col in df.columns:
         if is_number(df[col]):
             continue
-        text = df[col].dropna().astype(str).str.strip()
+        original = df[col].dropna().astype(str)
+        text = original.str.strip()                 # so "Delhi" and "Delhi " are one group
+        spaces = (text != original).sum()
+        text = text[text != ""]                     # only spaces = blank
+        df[col] = text.reindex(df.index)
+        if spaces:
+            notes.append(f"Removed extra spaces from {spaces} value(s) in '{col}'.")
+        warnings = []
         for kind, convert in [("numbers", to_numbers), ("dates", to_dates)]:
             converted = convert(text)
             if len(text) and converted.notna().mean() >= 0.95:
                 df[col] = converted.reindex(df.index)
                 notes.append(f"Read '{col}' as {kind} ({converted.isna().sum()} value(s) didn't convert).")
                 break
+            if converted.notna().any():             # some converted, but too few: tell the user
+                examples = ", ".join(repr(v[:30]) for v in text[converted.isna()].unique()[:3])
+                warnings.append(f"WARNING: kept '{col}' as text, because only {converted.notna().sum()} of "
+                                f"{len(text)} values look like {kind}. Others include: {examples}.")
+        else:                                       # neither kind fitted, so it stays as text
+            notes += warnings
     blanks = df.isna().sum()
     notes += [f"'{col}' has {n} blank(s), ignored in calculations." for col, n in blanks.items() if n]
     return df, notes
@@ -367,7 +382,9 @@ demo = gr.Interface(
 if __name__ == "__main__":
     if len(sys.argv) > 2:
         sys.stdout.reconfigure(encoding="utf-8")    # so ₹ prints on Windows
-        result = ask(load_csv(sys.argv[1])[0], sys.argv[2])
+        df, notes = load_csv(sys.argv[1])
+        result = ask(df, sys.argv[2])
+        print("\n".join(notes) + "\n")
         print(steps_to_text(result["steps"]), "\n\nANSWER:", result["answer"])
     else:
         demo.launch()

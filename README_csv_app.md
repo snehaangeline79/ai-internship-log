@@ -7,7 +7,8 @@ It builds on Day 3 (pandas), Day 10 (Gradio web app) and Days 12-13 (tool use).
 
 ## Features
 - Works with ordinary CSV files, whatever the columns are (comma, semicolon, tab or `|` separated)
-- Light cleaning with a note of what changed: dates, `₹1,200`, `45%`. Blanks are never filled in and rows are never deleted
+- Light cleaning with a note of what changed: dates, `₹1,200`, `45%`, extra spaces (so "Delhi" and "Delhi " are one city). Blanks are never filled in and rows are never deleted
+- Warns you when a column looks partly like numbers or dates but had to stay as text
 - Bar and line charts
 - "Steps Claude took" box: each tool call, its inputs and its result
 - Says so when the file can't answer the question
@@ -22,7 +23,7 @@ It builds on Day 3 (pandas), Day 10 (Gradio web app) and Days 12-13 (tool use).
 |---|---|
 | `describe_data` | Blanks, unique values, min, max and common values of each column |
 | `show_rows` | The full details of single rows, filtered and sorted |
-| `calculate` | Mean, sum, min, max, median or count, per group or overall, with a bar or line chart. Can first combine two columns (average, difference, sum) |
+| `calculate` | Mean, sum, min, max, median or count, per group or overall, with a bar or line chart. Can first combine two columns (average, difference, sum, product), e.g. price × units sold for revenue |
 
 Claude can only use these three tools. It never runs code of its own.
 
@@ -56,11 +57,15 @@ The correct answers are worked out in `csv_app_tests.py` with plain pandas, sepa
 | 9 | air_quality | PM2.5 in Delhi next year? | Says it can't | Right |
 | 10 | literacy | Average rainfall in Kerala? | Says it can't | Right |
 | 11 | sample_prices | Month with the highest price? | May, 390, chart | Right |
-| 12 | literacy | Highest average literacy till now? | Kerala, 92.43, chart | Right |
+| 12 | literacy | Highest average literacy till now? | Kerala, 92.43, chart | Usually right (see below) |
 | 13 | literacy | Which state improved most, from what to what? | Dadra and Nagar Haveli, 57.63 to 76.24 (+18.61), chart | Right |
 | 14 | sample_prices | How did the coffee price change? | Chart | Right |
+| 15 | sample_prices | Total revenue? | 70,226 | Right |
+| 16 | sample_prices | Product with the most revenue? | Coffee, 40,070, chart | Right |
 
-14 of 14 passed in the final run. I also repeated questions 9, 12 and 13 (16 runs in total) and all passed. The 14 questions used 89,093 tokens in and 8,192 out, about $0.0009 per question.
+15 of 16 passed in the latest run. Question 12 failed: "till now" is vague, and Claude used only the latest census (94.00) instead of the average of both. Asked 12 more times, it was right every time. The 16 questions used 93,518 tokens in and 9,230 out, about $0.0009 per question.
+
+I also asked 30 new questions about `literacy.csv` and `air_quality.csv`, twice each: 58 of 60 answers were right. Both wrong answers were to "What is the population of Goa?" (see the limitations).
 
 `sample_prices.csv` is made-up data, used to test months and line charts.
 
@@ -68,4 +73,6 @@ The correct answers are worked out in `csv_app_tests.py` with plain pandas, sepa
 - Each question stands alone, so "and what about Delhi?" doesn't work. Next: remember the conversation.
 - The tools group by one column at a time, combine at most two columns, and don't make forecasts.
 - The first line of the file must be the column names.
+- Unclear column names can mislead it. `literacy.csv` only says "Census 2011", so it gave Goa's literacy rate (88.7) as its population.
+- Grouping treats "Delhi" and "delhi" as different.
 - Claude can still pick the wrong column or filter, or describe a correct number badly, so check the steps box.

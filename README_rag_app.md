@@ -1,6 +1,8 @@
 # Company policy assistant (RAG app)
 Answers questions about company policies using only the documents in `rag_docs/`, and names the document each answer came from.
 
+![Answer to a question about annual leave](screenshots/rag_app_result.png)
+
 ## How it works
 1. Splits each document into chunks (one per paragraph)
 2. Turns chunks into embeddings (sentence-transformers, all-MiniLM-L6-v2)

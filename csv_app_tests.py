@@ -6,13 +6,15 @@ tools or Claude. Each question is then asked for real, so this uses a few tokens
 How to run:
     python csv_app_tests.py
 """
+import os
 import re
 import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
-from csv_app import ask, load_csv
+from csv_app import ask, calculate, load_csv
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -30,6 +32,9 @@ mean_2011 = states["Census 2011"].mean()
 names = states["India/States/UTs"]
 two_year = (states["Census 2001"] + states["Census 2011"]) / 2
 growth = states["Census 2011"] - states["Census 2001"]
+prices = pd.read_csv("sample_prices.csv")
+revenue = prices["price"] * prices["units_sold"]
+by_product = revenue.groupby(prices["product"]).sum()
 
 # ---------- The questions ----------
 # file, question, what the answer must contain, should there be a chart (None = either is fine)
@@ -56,6 +61,9 @@ TESTS = [
      [names[growth.idxmax()], growth.max(), states["Census 2001"][growth.idxmax()],
       states["Census 2011"][growth.idxmax()]], True),
     ("sample_prices.csv", "Show how the average coffee price changed over the months", [], True),
+    # Extra: multiplying two columns
+    ("sample_prices.csv", "What is the total revenue?", [revenue.sum()], None),
+    ("sample_prices.csv", "Which product made the most revenue?", [by_product.idxmax(), by_product.max()], True),
 ]
 
 
@@ -79,7 +87,23 @@ def run(test):
     return passed, result["answer"], [s["tool"] for s in result["steps"]], has_chart, result["tokens"]
 
 
+def check_loading():
+    """Checks for load_csv that don't need Claude: extra spaces, and columns that stay text."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "messy.csv")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("city,price,sold\nDelhi,10,1\nDelhi ,20,2\n Pune,TBC,3\n  ,40,4\n")
+        df, notes = load_csv(path)
+    assert df["city"].dropna().tolist() == ["Delhi", "Delhi", "Pune"], "spaces not removed"
+    assert df["city"].isna().sum() == 1, "a value of only spaces should be blank"
+    by_city = calculate(df, "mean", "none", "sold", "city")[0]
+    assert re.search(r"Delhi\s+1\.5\s+2", by_city), "Delhi split in two"      # mean of 1 and 2
+    assert any("kept 'price' as text" in n and "3 of 4" in n and "TBC" in n for n in notes), "no warning"
+    print("Loading checks passed.")
+
+
 if __name__ == "__main__":
+    check_loading()
     with ThreadPoolExecutor(max_workers=6) as pool:        # 6 questions at a time
         results = list(pool.map(run, TESTS))
     for i, (test, (passed, answer, tools, has_chart, tokens)) in enumerate(zip(TESTS, results), 1):
